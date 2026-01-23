@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: star_chat
+Version: 0.1.0
+Summary: Encrypted terminal chat (research/demo)
+Author: Developer
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown

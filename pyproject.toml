@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "star_chat"
+version = "0.1.0"
+description = "Encrypted terminal chat (research/demo)"
+readme = "star_chat/README.md"
+authors = [ { name = "Developer" } ]
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+filterwarnings = ["ignore::DeprecationWarning"]
