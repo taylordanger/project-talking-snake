@@ -58,6 +58,3 @@ This repository is for learning and experimentation. If you plan to use this in 
 
 If you want to contribute, open an issue so we can discuss the change first. I accept pull requests for small focused improvements and tests.
 
-## License
-
-Add a license file to make the terms explicit. I have not included a license by default.
