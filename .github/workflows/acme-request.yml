@@ -1,0 +1,52 @@
+name: Request ACME Certificate (staging)
+
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: 'Domain to request certificate for'
+        required: true
+      email:
+        description: 'Contact email for ACME registration'
+        required: true
+
+jobs:
+  request-cert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install certbot and cloudflare DNS plugin
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y certbot python3-certbot-dns-cloudflare
+
+      - name: Create Cloudflare credentials file
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          mkdir -p $GITHUB_WORKSPACE/certs
+          cat > $GITHUB_WORKSPACE/certs/cloudflare.ini <<EOF
+          dns_cloudflare_api_token = ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          EOF
+          chmod 600 $GITHUB_WORKSPACE/certs/cloudflare.ini
+
+      - name: Run certbot (Let's Encrypt staging)
+        env:
+          DOMAIN: ${{ github.event.inputs.domain }}
+          EMAIL: ${{ github.event.inputs.email }}
+        run: |
+          set -euo pipefail
+          mkdir -p certs
+          sudo certbot certonly \
+            --non-interactive --agree-tos --staging \
+            --dns-cloudflare --dns-cloudflare-credentials "$GITHUB_WORKSPACE/certs/cloudflare.ini" \
+            -m "$EMAIL" -d "$DOMAIN"
+
+      - name: Upload certificate artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: acme-certs
+          path: |
+            /etc/letsencrypt/live/${{ github.event.inputs.domain }}/fullchain.pem
+            /etc/letsencrypt/live/${{ github.event.inputs.domain }}/privkey.pem
